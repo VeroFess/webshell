@@ -2,6 +2,27 @@
 
 Shared web console for Codex, Claude, and shell sessions, built with `xterm.js`.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/sc-1.png" alt="WebShell dashboard overview" width="100%" />
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/sc-2.png" alt="WebShell shared terminal grid" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Dashboard Overview</strong></td>
+    <td align="center"><strong>Shared Terminal Grid</strong></td>
+  </tr>
+  <tr>
+    <td align="center">Launch, monitor, and switch between multiple persistent Codex, Claude, and shell sessions.</td>
+    <td align="center">Keep synchronized terminal viewers open side by side across different browser windows and devices.</td>
+  </tr>
+</table>
+
 ## What it does
 
 - Uses `@xterm/xterm` plus the requested addons: `attach`, `clipboard`, `fit`, `image`, `ligatures`, `progress`, `search`, `serialize`, `unicode-graphemes`, `unicode11`, `web-links`, `webgl`.
