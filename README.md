@@ -21,6 +21,17 @@ Shared web console for Codex, Claude, and shell sessions, built with `xterm.js`.
     <td align="center">Launch, monitor, and switch between multiple persistent Codex, Claude, and shell sessions.</td>
     <td align="center">Keep synchronized terminal viewers open side by side across different browser windows and devices.</td>
   </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/screenshots/sc-p.png" alt="WebShell mobile layout" width="36%" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><strong>Mobile Layout</strong></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">Compact mobile view with the same shared session workflow, optimized for smaller screens.</td>
+  </tr>
 </table>
 
 ## What it does
