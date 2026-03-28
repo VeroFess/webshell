@@ -1,0 +1,20 @@
+{
+  "presets": {
+    "codex": {
+      "name": "Codex",
+      "commandLine": "codex"
+    },
+    "claude": {
+      "name": "Claude",
+      "commandLine": "claude"
+    },
+    "shell": {
+      "name": "Shell",
+      "commandLine": ""
+    },
+    "custom": {
+      "name": "Custom",
+      "commandLine": ""
+    }
+  }
+}
