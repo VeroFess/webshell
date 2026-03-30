@@ -1,7 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import type { LaunchPreset, SessionKind } from '../shared/protocol.js';
+import {
+  DEFAULT_SCROLLBACK_LINES,
+  type LaunchPreset,
+  type SessionKind,
+  type TerminalRuntimeConfig
+} from '../shared/protocol.js';
 
 interface PresetConfigEntry {
   name?: string;
@@ -10,8 +15,14 @@ interface PresetConfigEntry {
   commandLine?: string;
 }
 
+interface TerminalConfigEntry {
+  scrollback?: number;
+  scrollbackLines?: number;
+}
+
 interface WebShellConfigFile {
   presets?: Partial<Record<SessionKind, PresetConfigEntry>>;
+  terminal?: TerminalConfigEntry;
 }
 
 export interface LoadPresetConfigOptions {
@@ -23,6 +34,7 @@ export interface LoadedPresetConfig {
   configPath: string;
   loadedFromFile: boolean;
   presets: LaunchPreset[];
+  terminal: TerminalRuntimeConfig;
 }
 
 const DEFAULT_CONFIG_PATH = 'webshell.config.json';
@@ -93,6 +105,18 @@ function readOptionalCommandLine(path: string, value: unknown): string | undefin
   return value;
 }
 
+function readOptionalNonNegativeInteger(path: string, value: unknown): number | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
+    throw new Error(`Invalid ${path}: expected a non-negative integer`);
+  }
+
+  return value;
+}
+
 function mergePreset(base: LaunchPreset, overrideValue: unknown): LaunchPreset {
   if (overrideValue === undefined) {
     return { ...base };
@@ -118,6 +142,26 @@ function mergePreset(base: LaunchPreset, overrideValue: unknown): LaunchPreset {
   };
 }
 
+function mergeTerminalConfig(overrideValue: unknown): TerminalRuntimeConfig {
+  if (overrideValue === undefined) {
+    return {
+      scrollbackLines: DEFAULT_SCROLLBACK_LINES
+    };
+  }
+
+  if (!isRecord(overrideValue)) {
+    throw new Error('Invalid terminal: expected an object');
+  }
+
+  return {
+    scrollbackLines:
+      readOptionalNonNegativeInteger(
+        'terminal.scrollbackLines',
+        overrideValue.scrollbackLines ?? overrideValue.scrollback
+      ) ?? DEFAULT_SCROLLBACK_LINES
+  };
+}
+
 export function loadPresetConfig(options: LoadPresetConfigOptions = {}): LoadedPresetConfig {
   const configPath = resolve(process.cwd(), options.configPath || DEFAULT_CONFIG_PATH);
 
@@ -129,7 +173,10 @@ export function loadPresetConfig(options: LoadPresetConfigOptions = {}): LoadedP
     return {
       configPath,
       loadedFromFile: false,
-      presets: DEFAULT_PRESETS.map((preset) => ({ ...preset }))
+      presets: DEFAULT_PRESETS.map((preset) => ({ ...preset })),
+      terminal: {
+        scrollbackLines: DEFAULT_SCROLLBACK_LINES
+      }
     };
   }
 
@@ -148,12 +195,12 @@ export function loadPresetConfig(options: LoadPresetConfigOptions = {}): LoadedP
     throw new Error(`Invalid preset config "${configPath}": root must be an object`);
   }
 
-  if (!isRecord(parsed.presets)) {
+  if (parsed.presets !== undefined && !isRecord(parsed.presets)) {
     throw new Error(`Invalid preset config "${configPath}": "presets" must be an object`);
   }
 
   const config = parsed as WebShellConfigFile;
-  const presetOverrides = config.presets as Partial<Record<SessionKind, PresetConfigEntry>>;
+  const presetOverrides = (config.presets ?? {}) as Partial<Record<SessionKind, PresetConfigEntry>>;
   for (const presetId of Object.keys(presetOverrides)) {
     if (!isSessionKind(presetId)) {
       throw new Error(`Invalid preset config "${configPath}": unknown preset id "${presetId}"`);
@@ -163,6 +210,7 @@ export function loadPresetConfig(options: LoadPresetConfigOptions = {}): LoadedP
   return {
     configPath,
     loadedFromFile: true,
-    presets: DEFAULT_PRESETS.map((preset) => mergePreset(preset, presetOverrides[preset.id]))
+    presets: DEFAULT_PRESETS.map((preset) => mergePreset(preset, presetOverrides[preset.id])),
+    terminal: mergeTerminalConfig(config.terminal)
   };
 }

@@ -152,7 +152,7 @@ function writePackageNote(buildId) {
     `Executable: ${outputExePath}`,
     '',
     'Usage:',
-    '1. Edit webshell.config.json if you want to rename presets or change default commands.',
+    '1. Edit webshell.config.json if you want to rename presets, change default commands, or tune terminal scrollback.',
     '2. Run WebShell.exe.',
     '3. Open http://127.0.0.1:3000 in your browser, or use a different PORT env var before launch.',
     '',

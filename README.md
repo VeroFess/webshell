@@ -77,16 +77,19 @@ Output:
 - `dist-exe/windows-x64/WebShell.exe`
 - `dist-exe/windows-x64/webshell.config.json`
 
-The packaged executable extracts its runtime files to `.webshell-runtime` next to the exe on first launch. You can keep editing `webshell.config.json` beside the exe to change preset names and default command lines.
+The packaged executable extracts its runtime files to `.webshell-runtime` next to the exe on first launch. You can keep editing `webshell.config.json` beside the exe to change preset names, default commands, and terminal scrollback limits.
 
-## Preset config
+## Config
 
-Preset names and command lines are loaded from [`webshell.config.json`](/E:/large-project/webshell/webshell.config.json) by default.
+Preset names, default command lines, and terminal scrollback settings are loaded from [`webshell.config.json`](/E:/large-project/webshell/webshell.config.json) by default.
 
 Example:
 
 ```json
 {
+  "terminal": {
+    "scrollbackLines": 5000
+  },
   "presets": {
     "codex": {
       "name": "Codex",
@@ -111,7 +114,10 @@ Example:
 - `name` controls the preset name shown in the UI.
 - `commandLine` controls the default launch command for that preset.
 - `description` is optional. If omitted, the built-in description is kept.
+- `terminal.scrollbackLines` sets the shared xterm scrollback ring buffer size, in buffer lines.
 - Set `WEBSHELL_CONFIG` to load a different config file path.
+
+The server and browser both use xterm's built-in scrollback ring buffer. That keeps wrapped lines, carriage returns, and other terminal rendering behavior aligned with the terminal emulator instead of a custom text buffer.
 
 ## Session lifecycle
 
@@ -136,6 +142,7 @@ Install `BlexMono Nerd Font` on client devices for the intended terminal look. I
 
 - `WORKSPACE_ROOT`: default working directory for new sessions.
 - `WEBSHELL_SHELL`: override the server shell executable.
+- `WEBSHELL_SCROLLBACK_LINES`: override `terminal.scrollbackLines` with a non-negative integer.
 - `WEBSHELL_CONFIG`: override the preset config file path.
 - `WEBSHELL_CLIENT_DIST`: override the built frontend directory.
 

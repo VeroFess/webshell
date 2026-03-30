@@ -2,6 +2,7 @@ export const DEFAULT_SESSION_SIZE = {
   cols: 132,
   rows: 36
 } as const;
+export const DEFAULT_SCROLLBACK_LINES = 5000;
 
 export type SessionKind = 'codex' | 'claude' | 'shell' | 'custom';
 export type SessionState = 'starting' | 'running' | 'exited' | 'failed';
@@ -9,6 +10,10 @@ export type SessionState = 'starting' | 'running' | 'exited' | 'failed';
 export interface TerminalSize {
   cols: number;
   rows: number;
+}
+
+export interface TerminalRuntimeConfig {
+  scrollbackLines: number;
 }
 
 export interface LaunchPreset {
@@ -63,6 +68,7 @@ export interface ControlHelloMessage {
   type: 'hello';
   presets: LaunchPreset[];
   sessions: SessionSummary[];
+  terminal: TerminalRuntimeConfig;
   serverTime: string;
 }
 

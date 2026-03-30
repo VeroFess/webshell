@@ -1,11 +1,13 @@
 import { startTransition, useEffect, useState } from 'react';
 
-import type {
-  ControlMessage,
-  CreateSessionRequest,
-  LaunchPreset,
-  SessionKind,
-  SessionSummary
+import {
+  DEFAULT_SCROLLBACK_LINES,
+  type ControlMessage,
+  type CreateSessionRequest,
+  type LaunchPreset,
+  type SessionKind,
+  type SessionSummary,
+  type TerminalRuntimeConfig
 } from '../shared/protocol';
 import { DirectoryPicker } from './components/DirectoryPicker';
 import { TerminalPanel } from './components/TerminalPanel';
@@ -116,6 +118,9 @@ export function App() {
   const { t, sessionStateLabel, localizeError } = useI18n();
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [presets, setPresets] = useState<LaunchPreset[]>([]);
+  const [terminalConfig, setTerminalConfig] = useState<TerminalRuntimeConfig>({
+    scrollbackLines: DEFAULT_SCROLLBACK_LINES
+  });
   const [selectedPresetId, setSelectedPresetId] = useState<SessionKind>('codex');
   const [customCommandLine, setCustomCommandLine] = useState('');
   const [label, setLabel] = useState('');
@@ -143,6 +148,7 @@ export function App() {
         startTransition(() => {
           if (payload.type === 'hello') {
             setPresets(payload.presets);
+            setTerminalConfig(payload.terminal);
           }
           setSessions(payload.sessions);
         });
@@ -491,6 +497,7 @@ export function App() {
                 key={session.id}
                 session={session}
                 presetLabel={presetLabelsById.get(session.kind) || session.kind}
+                scrollbackLines={terminalConfig.scrollbackLines}
                 onUnpin={() => toggleSession(session.id)}
               />
             ))

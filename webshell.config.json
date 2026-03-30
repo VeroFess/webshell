@@ -1,4 +1,7 @@
 {
+  "terminal": {
+    "scrollbackLines": 5000
+  },
   "presets": {
     "codex": {
       "name": "Codex",

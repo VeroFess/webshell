@@ -18,12 +18,14 @@ import {
   type LaunchPreset,
   type SessionKind,
   type SessionSummary,
+  type TerminalRuntimeConfig,
   type TerminalSize
 } from '../shared/protocol.js';
 
 interface SessionManagerOptions {
   workspaceRoot: string;
   presets: LaunchPreset[];
+  terminal: TerminalRuntimeConfig;
 }
 
 interface SpawnTarget {
@@ -46,7 +48,6 @@ interface SessionInit {
   rows: number;
 }
 
-const DEFAULT_SCROLLBACK = 5000;
 const VIEWER_HEARTBEAT_INTERVAL_MS = 5000;
 const { SerializeAddon } = serializeModule;
 const { Terminal: HeadlessTerminal } = headlessModule;
@@ -190,6 +191,10 @@ export class SessionManager {
     return this.presets;
   }
 
+  public getTerminalConfig(): TerminalRuntimeConfig {
+    return { ...this.options.terminal };
+  }
+
   public listSessions(): SessionSummary[] {
     return [...this.sessions.values()]
       .map((session) => session.summary)
@@ -269,6 +274,7 @@ export class SessionManager {
       type: 'hello',
       presets: this.getPresets(),
       sessions: this.listSessions(),
+      terminal: this.getTerminalConfig(),
       serverTime: nowIso()
     };
     socket.send(JSON.stringify(helloMessage));
@@ -389,6 +395,7 @@ class TerminalSession {
   private state: SessionSummary['state'] = 'starting';
   private cols: number;
   private rows: number;
+  private readonly scrollbackLines: number;
 
   public constructor(
     private readonly manager: SessionManager,
@@ -398,11 +405,12 @@ class TerminalSession {
     this.title = init.label;
     this.cols = init.cols;
     this.rows = init.rows;
+    this.scrollbackLines = manager.getTerminalConfig().scrollbackLines;
 
     this.mirror = new HeadlessTerminal({
       cols: init.cols,
       rows: init.rows,
-      scrollback: DEFAULT_SCROLLBACK,
+      scrollback: this.scrollbackLines,
       allowProposedApi: true
     });
     this.mirror.loadAddon(this.serializer);
@@ -626,7 +634,7 @@ class TerminalSession {
   private async getSerializedState(): Promise<string> {
     await this.writeQueue;
     return this.serializer.serialize({
-      scrollback: DEFAULT_SCROLLBACK
+      scrollback: this.scrollbackLines
     });
   }
 

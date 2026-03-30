@@ -24,10 +24,29 @@ const presetConfig = loadPresetConfig({
   required: Boolean(process.env.WEBSHELL_CONFIG)
 });
 
+function resolveScrollbackLines(defaultValue: number): number {
+  const rawValue = process.env.WEBSHELL_SCROLLBACK_LINES;
+  if (rawValue === undefined) {
+    return defaultValue;
+  }
+
+  const parsedValue = Number(rawValue);
+  if (!Number.isInteger(parsedValue) || parsedValue < 0) {
+    throw new Error(
+      `Invalid WEBSHELL_SCROLLBACK_LINES: expected a non-negative integer, received "${rawValue}"`
+    );
+  }
+
+  return parsedValue;
+}
+
 const app = express();
 const manager = new SessionManager({
   workspaceRoot,
-  presets: presetConfig.presets
+  presets: presetConfig.presets,
+  terminal: {
+    scrollbackLines: resolveScrollbackLines(presetConfig.terminal.scrollbackLines)
+  }
 });
 
 app.use(express.json({ limit: '1mb' }));
@@ -181,4 +200,5 @@ server.listen(port, host, () => {
       presetConfig.loadedFromFile ? '' : ' (using built-in defaults)'
     }`
   );
+  console.log(`Terminal scrollback lines: ${manager.getTerminalConfig().scrollbackLines}`);
 });

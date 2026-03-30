@@ -72,6 +72,7 @@ const FLOATING_DORMANT_EXIT_DELAY_MS = 1100;
 interface TerminalPanelProps {
   session: SessionSummary;
   presetLabel: string;
+  scrollbackLines: number;
   onUnpin(): void;
 }
 
@@ -136,7 +137,12 @@ function CollapseIcon({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-export function TerminalPanel({ session, presetLabel, onUnpin }: TerminalPanelProps) {
+export function TerminalPanel({
+  session,
+  presetLabel,
+  scrollbackLines,
+  onUnpin
+}: TerminalPanelProps) {
   const { t, sessionStateLabel, connectionStateLabel } = useI18n();
   const chromeRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -325,7 +331,7 @@ export function TerminalPanel({ session, presetLabel, onUnpin }: TerminalPanelPr
     }
 
     const snapshot = serializeAddon.serialize({
-      scrollback: 4000
+      scrollback: scrollbackLines
     });
     await navigator.clipboard.writeText(snapshot);
   });
@@ -454,7 +460,7 @@ export function TerminalPanel({ session, presetLabel, onUnpin }: TerminalPanelPr
       fontSize: 14,
       lineHeight: 1.28,
       letterSpacing: 0.2,
-      scrollback: 4000,
+      scrollback: scrollbackLines,
       theme: ONE_HALF_DARK_THEME,
       cols: session.cols,
       rows: session.rows,
@@ -575,7 +581,7 @@ export function TerminalPanel({ session, presetLabel, onUnpin }: TerminalPanelPr
       serializeAddonRef.current = null;
       searchAddonRef.current = null;
     };
-  }, [session.id]);
+  }, [scrollbackLines, session.id]);
 
   useEffect(() => {
     const terminal = terminalRef.current;
